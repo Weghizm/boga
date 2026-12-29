@@ -22,7 +22,9 @@ const odalar = new Map();
 const denemeler = new Map();
 
 const yolla = (ws, o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
-const reddet = (ws, neden) => ws.close(4000, neden); // neden, kapanış bilgisinin içinde gider
+// Aradaki katman kapanış bilgisini bağlantı kesilene kadar tutuyor; karşı tarafı beklemeden keseriz
+const kapat = (ws, kod, neden) => { ws.close(kod, neden); setTimeout(() => ws._socket?.end(), 150); setTimeout(() => ws.terminate(), 1500); };
+const reddet = (ws, neden) => { yolla(ws, { t: 'yok', neden }); kapat(ws, 4000, neden); };
 
 function yeniKod() {
   for (;;) {
@@ -55,7 +57,7 @@ function karsila(ws, q) {
     // sahip -> üye: [güvenli mi, hedef (int32), veri]
     ws.on('message', (d, ikili) => {
       if (!ikili || d.length < 6) return;
-      if (++ws.sayi > HIZ * 4) return ws.close(4002, 'cok hizli');
+      if (++ws.sayi > HIZ * 4) return kapat(ws, 4002, 'cok hizli');
       const hedef = d.readInt32LE(1), veri = d.subarray(5), onemli = d[0] === 1;
       const at = (u) => { if (u.readyState === 1 && (onemli || u.bufferedAmount < BIRIKME)) u.send(veri, { binary: true }); };
       if (hedef > 0) { const u = oda.uyeler.get(hedef); if (u) at(u); }
@@ -63,7 +65,7 @@ function karsila(ws, q) {
     });
     ws.on('close', () => {
       odalar.delete(k);
-      for (const u of oda.uyeler.values()) u.close(4001, 'oda kapandi');
+      for (const u of oda.uyeler.values()) kapat(u, 4001, 'oda kapandi');
     });
     return;
   }
@@ -80,7 +82,7 @@ function karsila(ws, q) {
   // üye -> sahip: [güvenli mi, veri]; sahibe gönderenin numarası eklenir
   ws.on('message', (d, ikili) => {
     if (!ikili || d.length < 2) return;
-    if (++ws.sayi > HIZ) return ws.close(4002, 'cok hizli');
+    if (++ws.sayi > HIZ) return kapat(ws, 4002, 'cok hizli');
     const s = oda.sahip;
     if (s.readyState !== 1 || (d[0] !== 1 && s.bufferedAmount > BIRIKME)) return;
     const b = Buffer.allocUnsafe(d.length + 3);
@@ -97,14 +99,14 @@ setInterval(() => {
 }, 20_000).unref();
 
 function baglan(req, socket, head) {
-  const kapat = (d) => socket.end(`HTTP/1.1 ${d}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
+  const geri = (d) => socket.end(`HTTP/1.1 ${d}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
   socket.on("error", () => {});
   let u;
-  try { u = new URL(req.url, 'http://x'); } catch { return kapat('400 Bad Request'); }
-  if (u.pathname !== '/boga/ws') return kapat('404 Not Found');
+  try { u = new URL(req.url, 'http://x'); } catch { return geri('400 Bad Request'); }
+  if (u.pathname !== '/boga/ws') return geri('404 Not Found');
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
   const n = (denemeler.get(ip) || 0) + 1; denemeler.set(ip, n);
-  if (n > DENEME) return kapat('429 Too Many Requests');
+  if (n > DENEME) return geri('429 Too Many Requests');
   wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req, u.searchParams));
 }
 
