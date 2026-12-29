@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boğa Kaçtı</title>
+<meta name="description" content="Kurbandan kaçan boğa şehre dalıyor, kasaplar peşinde. Arkadaşlarınla en fazla 4 kişi, 4 harfli oda koduyla oyna.">
+<meta property="og:title" content="Boğa Kaçtı">
+<meta property="og:description" content="Biriniz boğa, biriniz şoför, ikiniz kasap. Oda kodunu yaz, gir.">
+<meta property="og:image" content="https://arsivizm.com/boga/paylas.jpg">
+<meta property="og:url" content="https://arsivizm.com/boga/">
+<meta name="theme-color" content="#14110f">
+<link rel="icon" href="ikon.svg">
+<link rel="preload" href="yazi.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Yazi;src:url(yazi.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--koyu:#14110f;--krem:#f5efe4;--kirmizi:#d93a26;--altin:#f4b52e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--koyu);color:var(--krem);font:17px/1.55 Yazi,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h2{font-size:clamp(32px,4.6vw,52px);font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0 0 .5em;text-wrap:balance}
+h3{font-size:26px;font-weight:900;line-height:1.1;margin:0 0 6px}
+p{margin:0;max-width:62ch}
+a:focus-visible{outline:3px solid var(--altin);outline-offset:3px}
+.bant{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.ic{max-width:1240px;margin:auto}
+
+header{min-height:min(100svh,900px);display:flex;align-items:center;position:relative;background:url(kapak.webp) 62% 50%/cover;padding:48px max(5vw,16px)}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,13,11,.94),rgba(16,13,11,.72) 34%,rgba(16,13,11,0) 68%)}
+header .ic{position:relative;width:100%}
+.logo{width:min(400px,78vw);height:auto;display:block;margin:0 0 26px -4px;overflow:visible}
+header p{font-size:clamp(18px,1.7vw,21px);max-width:31ch}
+.dugme{display:inline-flex;flex-direction:column;margin-top:28px;padding:15px 30px 14px;background:var(--kirmizi);color:#fff;border-radius:10px;text-decoration:none;font-weight:800;font-size:22px;line-height:1.25;transition:background .15s}
+.dugme:hover{background:#b92d1b}
+.dugme small{font-size:14px;font-weight:500}
+header .sonra{display:block;margin-top:18px;color:var(--krem);font-weight:600;text-underline-offset:4px;padding:10px 0;width:max-content}
+
+.krem{background:var(--krem);color:var(--koyu)}
+.rol{display:grid;gap:clamp(28px,4vw,56px);margin-top:clamp(28px,4vw,48px)}
+.rol article{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3.4vw,52px);align-items:center}
+.rol article:nth-child(2){grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+.rol article:nth-child(2) img{order:2}
+.rol img{border-radius:10px;width:100%;height:auto}
+.rol h3{font-size:clamp(30px,3.8vw,46px);letter-spacing:-.02em}
+
+.kod{background:var(--kirmizi);color:#fff}
+.kod .ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.kod ol{margin:0;padding-left:1.3em;display:grid;gap:12px;font-size:19px}
+.kod ol::marker{font-weight:800}
+.kod .not{margin-top:22px;font-size:16px}
+.ekran{background:var(--koyu);border-radius:14px;padding:clamp(22px,3vw,36px);text-align:center}
+.ekran b{display:block;font-weight:900;font-size:clamp(64px,10vw,128px);line-height:1;color:var(--altin);letter-spacing:.02em}
+.ekran span{display:block;margin-top:14px;color:#d6cec1}
+
+.tus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(24px,4vw,56px)}
+dl{margin:14px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 16px;align-items:baseline}
+dt{font-weight:700;font-size:15px;background:var(--krem);color:var(--koyu);border-radius:5px;padding:2px 9px;justify-self:start}
+dd{margin:0}
+.ortak{margin-top:34px;color:#cfc6b8}
+
+.son{background:#221c18}
+.son .ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(28px,5vw,80px)}
+.son p+p{margin-top:12px}
+.son .dugme{margin-top:22px}
+footer{padding:28px max(5vw,16px);font-size:14px;color:#b5ab9c}
+footer a{color:inherit;display:inline-block;padding:10px 0}
+@media(max-width:820px){
+  header{align-items:flex-end;min-height:min(94svh,760px);background-size:auto 62%;background-position:61% 0;background-repeat:no-repeat;background-color:var(--koyu);padding-bottom:32px}
+  header::before{background:linear-gradient(0deg,#14110f 38%,rgba(20,17,15,.55) 50%,rgba(20,17,15,0) 64%)}
+  header .ic{margin:0}
+  .logo{width:min(270px,68vw);margin-bottom:18px}
+  .rol article,.rol article:nth-child(2),.kod .ic,.tus,.son .ic{grid-template-columns:minmax(0,1fr)}
+  .rol article:nth-child(2) img{order:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dugme{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="ic">
+    <h1 style="margin:0">
+      <svg class="logo" viewBox="0 0 400 236" role="img" aria-label="Boğa Kaçtı">
+        <g fill="#f5efe4"><path transform="translate(-28 3)" d="M121 32C96 27 88 10 97-9c2 15 12 23 31 26zM154 32c25-5 33-22 24-41-2 15-12 23-31 26z"/>
+        <text x="0" y="116" font-family="Yazi,system-ui,sans-serif" font-weight="900" font-size="118" letter-spacing="-3">BOĞA</text></g>
+        <text x="-2" y="216" transform="rotate(-4 180 190) skewX(-8) translate(28 0)" fill="#e2402c" font-family="Yazi,system-ui,sans-serif" font-weight="900" font-size="112" letter-spacing="-4">KAÇTI!</text>
+      </svg>
+    </h1>
+    <p>Kurbandan kaçan boğa şehre daldı. Biriniz boğa, biriniz şoför, ikiniz kasap. Boş kalan yeri bot doldurur.</p>
+    <a class="dugme" href="https://github.com/Weghizm/boga/releases/latest/download/BogaKacti.zip">Oyunu indir<small>Windows, 112 MB, deneme sürümü</small></a>
+    <a class="sonra" href="#oda">Arkadaşlarınla nasıl oynanır?</a>
+  </div>
+</header>
+<main>
+  <section class="bant krem"><div class="ic">
+    <h2>Üç iş var, sırayla hepsini yaparsınız</h2>
+    <p>Her el sonunda boğa ve şoför değişir. Tek başınaysan istediğin tarafı seçip botlarla da oynarsın.</p>
+    <div class="rol">
+      <article><img src="boga.webp" width="1280" height="720" alt="Boğa parkın köşesinde ağaca tosluyor, yanında park etmiş arabalar var" loading="lazy"><div><h3>Boğa</h3><p>Ne görürsen devir: araba, tezgâh, balkon, benzinlik. 7,5 milyon liralık zarar verirsen kazanırsın. Görev yaptıkça güçlenir, yakalanırsan kasayı tekmeleyip kaçarsın.</p></div></article>
+      <article><img src="sofor.webp" width="1280" height="720" alt="Kırmızı kamyonetin arkasında ip hazırlayan iki kasap" loading="lazy"><div><h3>Şoför</h3><p>Kasapları boğaya yetiştir, ipler takılınca kasayı yanaştır. Boğa yüklenince Kurban Pazarı’na sür. Yolda çarparsan boğa kaçar.</p></div></article>
+      <article><img src="kasap.webp" width="1280" height="720" alt="Kasap, kamyonetin önünde boğaya ip atmaya hazırlanıyor" loading="lazy"><div><h3>Kasap</h3><p>Boğaya ip at ve bırakma. Kasaya yüklemek için iki kasabın da ipi takılı olmalı. Üç teslimat yaparsanız siz kazanırsınız.</p></div></article>
+    </div>
+  </div></section>
+  <section class="bant kod" id="oda"><div class="ic">
+    <div>
+      <h2>Kodu yaz, odaya gir</h2>
+      <ol>
+        <li>Herkes oyunu bu sayfadan indirsin.</li>
+        <li>Biriniz <strong>Oda kur</strong> desin. Ekranda 4 harfli kod çıkar.</li>
+        <li>Kodu arkadaşlarına at. Onlar <strong>Odaya katıl</strong> deyip yazsın.</li>
+        <li>Herkes gelince odayı kuran <strong>Başlat</strong> desin.</li>
+      </ol>
+      <p class="not">Başka program kurmanız gerekmez. İlk oda bazen bir dakika bekletir, sunucu uyanıyordur.</p>
+    </div>
+    <div class="ekran"><b>BGZR</b><span>Örnek kod. Seninki her odada değişir.</span></div>
+  </div></section>
+  <section class="bant"><div class="ic">
+    <h2>Tuşlar</h2>
+    <div class="tus">
+      <div><h3>Boğa</h3><dl><dt>Shift</dt><dd>Koş</dd><dt>Sol tık</dt><dd>Öfke dolunca çıldır, kasadayken tekme at</dd><dt>E</dt><dd>Böğür</dd></dl></div>
+      <div><h3>Şoför</h3><dl><dt>W S</dt><dd>Gaz ve fren</dd><dt>A D</dt><dd>Direksiyon</dd><dt>F</dt><dd>Korna</dd></dl></div>
+      <div><h3>Kasap</h3><dl><dt>Sol tık</dt><dd>İp at</dd><dt>Sağ tık</dt><dd>İpi bırak</dd><dt>E</dt><dd>Örtü salla</dd><dt>F</dt><dd>Kasaya bin, in</dd></dl></div>
+    </div>
+    <p class="ortak">Herkeste: WASD ile yürü, fareyle bak. 1, 2, 3 çıkan güçlerden birini seçer, Q özel gücü kullanır, Tab büyük haritayı açar.</p>
+  </div></section>
+  <section class="bant son"><div class="ic">
+    <div><h2>Kurulum</h2><p>Zip dosyasını bir klasöre çıkar, içindeki <strong>BogaKacti.exe</strong> dosyasını aç. Zip’in içinden açma, iki dosya yan yana durmalı.</p><p>Kasarsa Ayarlar’dan Görüntü: Düşük seç.</p></div>
+    <div><h2>Windows uyarırsa</h2><p>Oyun henüz imzalı değil, bu yüzden Windows “bilgisayarınızı korudu” diyebilir. Dosyayı bu sayfadan indirdiysen <strong>Ek bilgi</strong>, sonra <strong>Yine de çalıştır</strong> de.</p>
+    <a class="dugme" href="https://github.com/Weghizm/boga/releases/latest/download/BogaKacti.zip">Oyunu indir<small>Windows, 112 MB</small></a></div>
+  </div></section>
+</main>
+<footer><div class="ic"><a href="https://arsivizm.com/">arsivizm.com</a></div></footer>
+</body>
+</html>
