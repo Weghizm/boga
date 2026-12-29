@@ -22,7 +22,8 @@ const odalar = new Map();
 const denemeler = new Map();
 
 const yolla = (ws, o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
-// Aradaki katman kapanış bilgisini bağlantı kesilene kadar tutuyor; karşı tarafı beklemeden keseriz
+// Aradaki katman kapanışı karşıya geç iletiyor. Bu yüzden her ayrılık önce yazıyla bildirilir:
+// sunucu {t:'yok'} ve {t:'kapandi'} der, oyun çıkarken "ayril" yazar.
 const kapat = (ws, kod, neden) => { ws.close(kod, neden); setTimeout(() => ws._socket?.end(), 150); setTimeout(() => ws.terminate(), 1500); };
 const reddet = (ws, neden) => { yolla(ws, { t: 'yok', neden }); kapat(ws, 4000, neden); };
 
@@ -56,17 +57,20 @@ function karsila(ws, q) {
     yolla(ws, { t: 'oda', kod: k });
     // sahip -> üye: [güvenli mi, hedef (int32), veri]
     ws.on('message', (d, ikili) => {
-      if (!ikili || d.length < 6) return;
+      if (!ikili) { if (d.toString() === 'ayril') dagit(); return; }
+      if (d.length < 6) return;
       if (++ws.sayi > HIZ * 4) return kapat(ws, 4002, 'cok hizli');
       const hedef = d.readInt32LE(1), veri = d.subarray(5), onemli = d[0] === 1;
       const at = (u) => { if (u.readyState === 1 && (onemli || u.bufferedAmount < BIRIKME)) u.send(veri, { binary: true }); };
       if (hedef > 0) { const u = oda.uyeler.get(hedef); if (u) at(u); }
       else for (const [id, u] of oda.uyeler) if (id !== -hedef) at(u);
     });
-    ws.on('close', () => {
+    const dagit = () => {
+      if (odalar.get(k) !== oda) return;
       odalar.delete(k);
-      for (const u of oda.uyeler.values()) kapat(u, 4001, 'oda kapandi');
-    });
+      for (const u of oda.uyeler.values()) { yolla(u, { t: 'kapandi' }); kapat(u, 4001, 'oda kapandi'); }
+    };
+    ws.on('close', dagit);
     return;
   }
 
@@ -81,7 +85,8 @@ function karsila(ws, q) {
   yolla(oda.sahip, { t: 'gir', id });
   // üye -> sahip: [güvenli mi, veri]; sahibe gönderenin numarası eklenir
   ws.on('message', (d, ikili) => {
-    if (!ikili || d.length < 2) return;
+    if (!ikili) { if (d.toString() === 'ayril') cik(); return; }
+    if (d.length < 2 || oda.uyeler.get(id) !== ws) return;
     if (++ws.sayi > HIZ) return kapat(ws, 4002, 'cok hizli');
     const s = oda.sahip;
     if (s.readyState !== 1 || (d[0] !== 1 && s.bufferedAmount > BIRIKME)) return;
@@ -89,14 +94,15 @@ function karsila(ws, q) {
     b.writeInt32LE(id, 0); d.copy(b, 4, 1);
     s.send(b, { binary: true });
   });
-  ws.on('close', () => { oda.uyeler.delete(id); yolla(oda.sahip, { t: 'cik', id }); });
+  const cik = () => { if (oda.uyeler.get(id) === ws) { oda.uyeler.delete(id); yolla(oda.sahip, { t: 'cik', id }); } };
+  ws.on('close', cik);
 }
 
 setInterval(() => { for (const w of wss.clients) w.sayi = 0; }, 1000).unref();
 setInterval(() => denemeler.clear(), 60_000).unref();
 setInterval(() => {
   for (const w of wss.clients) { if (!w.canli) { w.terminate(); continue; } w.canli = false; w.ping(); }
-}, 20_000).unref();
+}, 10_000).unref();
 
 function baglan(req, socket, head) {
   const geri = (d) => socket.end(`HTTP/1.1 ${d}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
