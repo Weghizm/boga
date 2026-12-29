@@ -14,6 +14,7 @@ const ODA_SINIR = 150;
 const PAKET = 64 * 1024;   // tek paket üst sınırı
 const HIZ = 400;           // üye başına saniyede en fazla paket
 const BIRIKME = 48 * 1024; // yavaş bağlantıda bundan fazlası birikirse konum paketleri atlanır
+const ILK_CEVAP = 400;     // ms
 const DENEME = 40;         // aynı adresten dakikada en fazla bağlantı
 
 /** kod -> { sahip, uyeler: Map<id, ws>, surum } */
@@ -37,6 +38,11 @@ wss.on('connection', (ws, _req, q) => {
   ws.canli = true; ws.sayi = 0;
   ws.on('pong', () => { ws.canli = true; });
   ws.on('error', () => {});
+  // Render'ın önündeki katman, bağlantı açıldığı anda giden ilk cevabı yutabiliyor
+  setTimeout(() => { if (ws.readyState === 1) karsila(ws, q); }, ILK_CEVAP);
+});
+
+function karsila(ws, q) {
   const surum = Number(q.get('v')) || 0;
   const kod = (q.get('oda') || '').toUpperCase();
 
@@ -82,7 +88,7 @@ wss.on('connection', (ws, _req, q) => {
     s.send(b, { binary: true });
   });
   ws.on('close', () => { oda.uyeler.delete(id); yolla(oda.sahip, { t: 'cik', id }); });
-});
+}
 
 setInterval(() => { for (const w of wss.clients) w.sayi = 0; }, 1000).unref();
 setInterval(() => denemeler.clear(), 60_000).unref();
